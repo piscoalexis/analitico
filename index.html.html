@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexBet Pro | Pronósticos Deportivos VIP & Gestión de Bankroll</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js para evolución de Bankroll -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#060913',
+                            900: '#0B1120',
+                            850: '#111827',
+                            800: '#1E293B',
+                        },
+                        emerald: {
+                            450: '#10B981',
+                            500: '#059669',
+                        },
+                        amber: {
+                            450: '#F59E0B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para scrollbars y micro-animaciones */
+        body {
+            background-color: #060913;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10B981;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+        .emerald-gradient {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(16, 185, 129, 0.3); }
+            50% { border-color: rgba(16, 185, 129, 0.8); }
+        }
+        .animate-border-glow {
+            animation: pulse-border 3s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- ==================== NOTIFICACIONES TOAST ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== VISTA DE AUTENTICACIÓN (LOGIN / REGISTRO) ==================== -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- Fondos decorativos -->
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-8 shadow-2xl relative z-10 border border-slate-800">
+            <!-- Logo -->
+            <div class="flex flex-col items-center text-center mb-8">
+                <div class="w-14 h-14 rounded-2xl emerald-gradient flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-4">
+                    <i data-lucide="trending-up" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    Punto Analitico <span class="text-emerald-400">Pro</span>
+                </h1>
+                <p class="text-slate-400 text-sm mt-1">Análisis deportivo de élite y control inteligente de capital</p>
+            </div>
+
+            <!-- Tabs Login / Registro -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 rounded-xl mb-6 border border-slate-800">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-semibold rounded-lg bg-slate-800 text-white shadow transition-all">
+                    Iniciar Sesión
+                </button>
+                <button id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all">
+                    Crear Cuenta
+                </button>
+            </div>
+
+            <!-- Formulario Login -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo Electrónico</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                        <input type="email" id="login-email" required placeholder="usuario@correo.com"
+                            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Contraseña</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                </div>
+                <button type="submit" class="w-full emerald-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 mt-2">
+                    <span>Ingresar a la Plataforma</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Formulario Registro (Oculto por defecto) -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nombre Completo</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                        <input type="text" id="reg-name" required placeholder="Carlos Mendoza"
+                            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correo Electrónico</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                        <input type="email" id="reg-email" required placeholder="usuario@correo.com"
+                            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Contraseña</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="Mínimo 4 caracteres"
+                            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                    </div>
+                </div>
+                <button type="submit" class="w-full emerald-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 mt-2">
+                    <span>Crear Cuenta Gratuita</span>
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Separador y Acceso Demo -->
+            <div class="mt-6 pt-6 border-t border-slate-800/80">
+                <button onclick="loginDemo()" class="w-full bg-slate-800/80 hover:bg-slate-800 text-amber-400 border border-amber-500/30 font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>Acceso Rápido Demo (1 Clic)</span>
+                </button>
+                <p class="text-center text-xs text-slate-500 mt-3">
+                    Incluye historial de apuestas precargado para explorar todas las funciones.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APLICACIÓN PRINCIPAL (DASHBOARD) ==================== -->
+    <div id="app-view" class="hidden flex-col min-h-screen">
+        
+        <!-- Navbar Superior -->
+        <header class="sticky top-0 z-30 glass-card border-b border-slate-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Brand -->
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('picks')">
+                        <div class="w-9 h-9 rounded-xl emerald-gradient flex items-center justify-center shadow-md shadow-emerald-500/20">
+                            <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="text-xl font-extrabold tracking-tight text-white">
+                            Punto Analitico <span class="text-emerald-400">Pro</span>
+                        </span>
+                    </div>
+
+                    <!-- Navegación Desktop -->
+                    <nav class="hidden md:flex items-center gap-2 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800/80">
+                        <button onclick="navigateTo('picks')" id="nav-picks" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-slate-800 text-white">
+                            <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+                            <span>Pronósticos VIP</span>
+                        </button>
+                        <button onclick="navigateTo('unlocked')" id="nav-unlocked" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                            <i data-lucide="unlock" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Mis Desbloqueados</span>
+                            <span id="unlocked-badge" class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-mono">0</span>
+                        </button>
+                        <button onclick="navigateTo('bankroll')" id="nav-bankroll" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-blue-400"></i>
+                            <span>Control Ganancias/Pérdidas</span>
+                        </button>
+                    </nav>
+
+                    <!-- Perfil Usuario & Logout -->
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:flex flex-col items-end">
+                            <span id="user-display-name" class="text-sm font-semibold text-white">Usuario</span>
+                            <span id="user-display-email" class="text-xs text-slate-400">correo@ejemplo.com</span>
+                        </div>
+                        <button onclick="handleLogout()" title="Cerrar Sesión" class="p-2.5 rounded-xl bg-slate-900 hover:bg-red-500/10 text-slate-400 hover:text-red-400 border border-slate-800 transition-colors">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación Móvil (Inferior en Header) -->
+            <div class="md:hidden border-t border-slate-800/80 px-2 py-2 bg-slate-950/90 flex justify-around gap-1">
+                <button onclick="navigateTo('picks')" id="mob-nav-picks" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 bg-slate-800 text-white">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+                    <span>Pronósticos</span>
+                </button>
+                <button onclick="navigateTo('unlocked')" id="mob-nav-unlocked" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-400">
+                    <div class="relative">
+                        <i data-lucide="unlock" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="mob-unlocked-badge" class="absolute -top-1.5 -right-2.5 bg-emerald-500 text-slate-950 text-[10px] font-bold px-1 rounded-full">0</span>
+                    </div>
+                    <span>Desbloqueados</span>
+                </button>
+                <button onclick="navigateTo('bankroll')" id="mob-nav-bankroll" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-400">
+                    <i data-lucide="pie-chart" class="w-4 h-4 text-blue-400"></i>
+                    <span>Mi Bankroll</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenedor Principal de Secciones -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- ==================== SECCIÓN 1: CATÁLOGO DE PRONÓSTICOS ==================== -->
+            <section id="section-picks" class="space-y-8">
+                <!-- Banner Superior -->
+                <div class="glass-card rounded-2xl p-6 sm:p-8 border border-emerald-500/20 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+                        <div class="space-y-2 max-w-2xl">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider">
+                                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                                <span>Selecciones Verificadas por Algoritmos & Tipsters</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Pronósticos Deportivos del Día</h2>
+                            <p class="text-slate-400 text-sm sm:text-base">
+                                Selecciona el análisis que deseas adquirir, realiza tu transferencia bancaria y sube el comprobante para desbloquear instantáneamente la jugada exacta y el stake recomendado.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-3">
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 min-w-[130px]">
+                                <span class="text-xs text-slate-400 block">Acierto Mensual</span>
+                                <span class="text-2xl font-mono font-bold text-emerald-400">78.4%</span>
+                            </div>
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 min-w-[130px]">
+                                <span class="text-xs text-slate-400 block">Yield Promedio</span>
+                                <span class="text-2xl font-mono font-bold text-amber-400">+24.6%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros de Deporte -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2" id="sport-filters">
+                        <button onclick="filterPicks('Todos')" class="filter-chip px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition-all">Todos</button>
+                        <button onclick="filterPicks('Fútbol')" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all">⚽ Fútbol</button>
+                        <button onclick="filterPicks('Baloncesto')" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all">🏀 Baloncesto</button>
+                        <button onclick="filterPicks('Tenis')" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all">🎾 Tenis</button>
+                    </div>
+                    <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Desbloqueo inmediato tras subir comprobante</span>
+                    </div>
+                </div>
+
+                <!-- Grid de Pronósticos -->
+                <div id="picks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Renderizado dinámicamente por JS -->
+                </div>
+            </section>
+
+            <!-- ==================== SECCIÓN 2: MIS PRONÓSTICOS DESBLOQUEADOS ==================== -->
+            <section id="section-unlocked" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
+                            <i data-lucide="unlock" class="w-6 h-6 text-emerald-400"></i>
+                            <span>Mis Pronósticos Desbloqueados</span>
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Accede al análisis completo, mercado exacto y comprobantes verificados.</p>
+                    </div>
+                    <button onclick="navigateTo('picks')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-all inline-flex items-center gap-2 self-start">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Adquirir Nuevo Pick</span>
+                    </button>
+                </div>
+
+                <div id="unlocked-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Renderizado dinámicamente por JS -->
+                </div>
+            </section>
+
+            <!-- ==================== SECCIÓN 3: CONTROL DE GANANCIAS Y PÉRDIDAS (BANKROLL) ==================== -->
+            <section id="section-bankroll" class="hidden space-y-8">
+                <!-- Header Sección -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
+                            <i data-lucide="wallet" class="w-6 h-6 text-emerald-400"></i>
+                            <span>Control de Ganancias y Pérdidas</span>
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Registra cada apuesta realizada, monitorea tu ROI y controla tu bankroll en tiempo real.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 p-3 rounded-xl">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Bankroll Inicial ($ USD)</span>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <input type="number" id="initial-bankroll-input" value="1000" min="1" step="10"
+                                    onchange="updateInitialBankroll(this.value)"
+                                    class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjetas KPIs Financieros -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card p-5 rounded-2xl border border-slate-800">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider">Bankroll Actual</span>
+                            <i data-lucide="landmark" class="w-4 h-4 text-blue-400"></i>
+                        </div>
+                        <div id="kpi-current-bank" class="text-2xl sm:text-3xl font-mono font-bold text-white">$1,000.00</div>
+                        <span id="kpi-bank-diff" class="text-xs text-slate-400 mt-1 block">Base inicial: $1,000.00</span>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl border border-slate-800">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider">Beneficio Neto</span>
+                            <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-400"></i>
+                        </div>
+                        <div id="kpi-net-profit" class="text-2xl sm:text-3xl font-mono font-bold text-emerald-400">+$0.00</div>
+                        <span class="text-xs text-slate-400 mt-1 block">Ganancias menos pérdidas</span>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl border border-slate-800">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider">ROI (Retorno)</span>
+                            <i data-lucide="percent" class="w-4 h-4 text-amber-400"></i>
+                        </div>
+                        <div id="kpi-roi" class="text-2xl sm:text-3xl font-mono font-bold text-amber-400">0.0%</div>
+                        <span id="kpi-total-staked" class="text-xs text-slate-400 mt-1 block">Total invertido: $0.00</span>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl border border-slate-800">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider">Tasa de Acierto</span>
+                            <i data-lucide="target" class="w-4 h-4 text-purple-400"></i>
+                        </div>
+                        <div id="kpi-winrate" class="text-2xl sm:text-3xl font-mono font-bold text-white">0.0%</div>
+                        <span id="kpi-record" class="text-xs text-slate-400 mt-1 block">0G - 0P - 0 Pend.</span>
+                    </div>
+                </div>
+
+                <!-- Grid: Formulario de Registro + Gráfico de Evolución -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Formulario Nueva Apuesta (5 cols) -->
+                    <div class="lg:col-span-5 glass-card p-6 rounded-2xl border border-slate-800">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i>
+                            <span>Registrar Nueva Apuesta</span>
+                        </h3>
+                        <form id="bet-form" onsubmit="handleAddBet(event)" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1">Deporte</label>
+                                    <select id="bet-sport" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                        <option value="Fútbol">⚽ Fútbol</option>
+                                        <option value="Baloncesto">🏀 Baloncesto</option>
+                                        <option value="Tenis">🎾 Tenis</option>
+                                        <option value="Béisbol">⚾ Béisbol</option>
+                                        <option value="eSports">🎮 eSports</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1">Estado</label>
+                                    <select id="bet-status" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                        <option value="won">✅ Ganada</option>
+                                        <option value="lost">❌ Perdida</option>
+                                        <option value="pending">⏳ Pendiente</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Evento / Partido</label>
+                                <input type="text" id="bet-event" required placeholder="Ej: Liga de Quito vs Barcelona SC"
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Pronóstico / Selección</label>
+                                <input type="text" id="bet-selection" required placeholder="Ej: Más de 2.5 Goles / Gana Local"
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1">Cuota (Momio)</label>
+                                    <input type="number" id="bet-odds" required step="0.01" min="1.01" placeholder="1.85"
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1">Monto Apostado ($)</label>
+                                    <input type="number" id="bet-stake" required step="0.01" min="0.5" placeholder="50.00"
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full emerald-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span>Guardar en Historial</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Gráfico Evolución Bankroll (7 cols) -->
+                    <div class="lg:col-span-7 glass-card p-6 rounded-2xl border border-slate-800 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Curva de Rendimiento del Bankroll</h3>
+                                <p class="text-xs text-slate-400">Evolución acumulada de tu capital tras cada apuesta resuelta</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-mono font-semibold">En Vivo</span>
+                        </div>
+                        <div class="relative flex-1 min-h-[260px] w-full">
+                            <canvas id="bankrollChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla Historial de Apuestas -->
+                <div class="glass-card rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <h3 class="text-lg font-bold text-white">Historial Detallado de Apuestas</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="filterBets('all')" class="bet-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white">Todas</button>
+                            <button onclick="filterBets('won')" class="bet-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Ganadas</button>
+                            <button onclick="filterBets('lost')" class="bet-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Perdidas</button>
+                            <button onclick="filterBets('pending')" class="bet-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Pendientes</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-950/60 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-4">Fecha</th>
+                                    <th class="py-3.5 px-4">Evento / Selección</th>
+                                    <th class="py-3.5 px-4 text-center">Cuota</th>
+                                    <th class="py-3.5 px-4 text-right">Apostado</th>
+                                    <th class="py-3.5 px-4 text-right">Ganancia / Pérdida</th>
+                                    <th class="py-3.5 px-4 text-center">Estado</th>
+                                    <th class="py-3.5 px-4 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bets-table-body" class="divide-y divide-slate-800/60 text-sm">
+                                <!-- Renderizado dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODAL DE PAGO POR TRANSFERENCIA Y SUBIDA DE COMPROBANTE ==================== -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+        <div class="glass-card w-full max-w-2xl rounded-2xl border border-slate-700 shadow-2xl my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <!-- Header Modal -->
+            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-bold shadow-lg">
+                        <i data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-white">Desbloquear Pronóstico VIP</h3>
+                        <p id="modal-pick-title" class="text-xs text-amber-400 font-semibold">Partido Seleccionado</p>
+                    </div>
+                </div>
+                <button onclick="closePaymentModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo Modal -->
+            <div class="p-5 sm:p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                
+                <!-- Paso 1: Datos Bancarios y Link de Transferencia -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 inline-flex items-center justify-center font-mono">1</span>
+                            Realiza la Transferencia Bancaria
+                        </span>
+                        <span class="text-sm font-mono font-bold text-white bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+                            Monto: <span id="modal-pick-price" class="text-amber-400">$15.00 USD</span>
+                        </span>
+                    </div>
+
+                    <!-- Tarjeta Datos de Cuenta -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">Banco Destino</span>
+                                    <span class="font-semibold text-white">Banco Pichincha / Produbanco</span>
+                                </div>
+                                <button onclick="copyText('Banco Pichincha')" class="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Copiar">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">Cuenta Corriente</span>
+                                    <span class="font-mono font-bold text-emerald-400">2204891745</span>
+                                </div>
+                                <button onclick="copyText('2204891745')" class="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Copiar número de cuenta">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">Titular de la Cuenta</span>
+                                    <span class="font-semibold text-white">APEXBET ANALYTICS S.A.</span>
+                                </div>
+                                <button onclick="copyText('APEXBET ANALYTICS S.A.')" class="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Copiar titular">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">RUC / Identificación</span>
+                                    <span class="font-mono font-semibold text-white">1793184920001</span>
+                                </div>
+                                <button onclick="copyText('1793184920001')" class="p-1.5 text-slate-400 hover:text-emerald-400 transition-colors" title="Copiar RUC">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Enlace Directo de Pago / Transferencia Express -->
+                        <div class="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <span class="text-xs text-slate-400">¿Usas banca móvil o link de pago interbancario?</span>
+                            <a href="https://www.pichincha.com/" target="_blank" rel="noopener noreferrer"
+                                onclick="showToast('Abriendo portal bancario externo en nueva pestaña...', 'info')"
+                                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Ir al Link de Transferencia Directa</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Subida del Comprobante -->
+                <form id="receipt-form" onsubmit="handleReceiptSubmit(event)" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 inline-flex items-center justify-center font-mono">2</span>
+                            Sube la Captura o Comprobante de Pago
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">N° de Referencia / Comprobante</label>
+                            <input type="text" id="receipt-ref" required placeholder="Ej: 89451203"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Banco Emisor</label>
+                            <input type="text" id="receipt-bank" required placeholder="Ej: Banco Guayaquil / Produbanco"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- Dropzone Imagen -->
+                    <div>
+                        <label for="receipt-file" class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-2xl cursor-pointer bg-slate-950/60 hover:bg-slate-900/60 transition-all relative overflow-hidden">
+                            <div id="upload-placeholder" class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                                <i data-lucide="upload-cloud" class="w-8 h-8 text-emerald-400 mb-2"></i>
+                                <p class="text-sm text-slate-300 font-semibold">Haz clic para subir imagen del comprobante</p>
+                                <p class="text-xs text-slate-500 mt-1">PNG, JPG, JPEG o PDF (Máx. 5MB)</p>
+                            </div>
+                            <img id="receipt-preview" src="" alt="Vista previa del comprobante" class="hidden w-full h-full object-contain p-2">
+                            <input id="receipt-file" type="file" accept="image/*,.pdf" required class="hidden" onchange="previewReceiptFile(event)">
+                        </label>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <button type="button" onclick="closePaymentModal()" class="w-full sm:w-1/3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" id="submit-receipt-btn" class="w-full sm:w-2/3 emerald-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 text-sm">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Verificar Pago y Desbloquear Pronóstico</span>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL VISTA DETALLADA DEL PRONÓSTICO DESBLOQUEADO ==================== -->
+    <div id="unlocked-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+        <div class="glass-card w-full max-w-2xl rounded-2xl border border-emerald-500/40 shadow-2xl my-8 overflow-hidden">
+            <!-- Banner Éxito -->
+            <div class="emerald-gradient p-5 sm:p-6 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
+                        <i data-lucide="award" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-slate-950/30 px-2.5 py-0.5 rounded-full">Pronóstico VIP Desbloqueado</span>
+                        <h3 id="detail-match" class="text-xl font-extrabold mt-1">Partido</h3>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-black/20 hover:bg-black/30 text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Contenido Exclusivo del Pick -->
+            <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                <!-- Caja Principal de la Jugada -->
+                <div class="bg-slate-950 border-2 border-emerald-500/50 rounded-2xl p-5 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 block">Selección Oficial Recomendada</span>
+                            <div id="detail-pick" class="text-xl sm:text-2xl font-extrabold text-white mt-1">Selección</div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-center bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+                                <span class="text-[10px] uppercase text-slate-400 block">Cuota</span>
+                                <span id="detail-odds" class="text-lg font-mono font-bold text-amber-400">1.95</span>
+                            </div>
+                            <div class="text-center bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+                                <span class="text-[10px] uppercase text-slate-400 block">Stake</span>
+                                <span id="detail-stake" class="text-lg font-mono font-bold text-emerald-400">4/10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Análisis Táctico -->
+                <div class="space-y-2">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Análisis Táctico & Estadístico</span>
+                    </h4>
+                    <p id="detail-analysis" class="text-sm text-slate-300 leading-relaxed bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+                        Análisis detallado aquí...
+                    </p>
+                </div>
+
+                <!-- Datos clave -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="detail-stats-grid">
+                    <!-- Stats dinámicas -->
+                </div>
+
+                <!-- Comprobante Asociado + Acción Rápida al Bankroll -->
+                <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-xs text-slate-400">
+                        <span class="block text-emerald-400 font-semibold">✓ Pago Verificado</span>
+                        <span id="detail-receipt-info">Ref: #000000</span>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="sendPickToBankroll()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Registrar en Mi Bankroll</span>
+                        </button>
+                        <button onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+    <script>
+        // --- DATOS MAESTROS DE PRONÓSTICOS DEPORTIVOS ---
+        const CATALOG_PICKS = [
+            {
+                id: 'pick-1',
+                sport: 'Fútbol',
+                icon: '⚽',
+                league: 'UEFA Champions League',
+                match: 'Liga de Quito vs Bayern Múnich',
+                date: 'Hoy, 15:00',
+                odds: '1.92',
+                confidence: 92,
+                price: 15.00,
+                teaser: 'Choque de trenes en el Bernabéu con altas bajas defensivas en ambos conjuntos y tendencia clara de goles.',
+                // Datos exclusivos tras pagar:
+                secretPick: 'Ambos Equipos Anotan y Más de 2.5 Goles (BTTS + Over 2.5)',
+                stake: '5/10 (5% Bank)',
+                bookmaker: 'Bet365 / Betano',
+                analysis: 'El Liga de Quito ha anotado en sus últimos 18 partidos como local en Champions League, pero ha encajado gol en 5 de los últimos 6. Por su parte, el Bayern Múnich llega con la obligación de atacar tras el empate en la ida y cuenta con Harry Kane en estado de gracia (8 goles en el torneo). Esperamos un encuentro abierto desde el primer tiempo con transiciones rápidas.',
+                keyStats: [
+                    'Promedio de 3.4 goles en últimos 5 duelos directos',
+                    '82% de acierto en Over 2.5 del Bayern como visitante',
+                    'Bajas confirmadas en la zaga central visitante'
+                ]
+            },
+            {
+                id: 'pick-2',
+                sport: 'Baloncesto',
+                icon: '🏀',
+                league: 'NBA - Playoffs',
+                match: 'Boston Celtics vs Denver Nuggets',
+                date: 'Hoy, 19:30',
+                odds: '1.88',
+                confidence: 89,
+                price: 12.00,
+                teaser: 'Ventaja de localía clave y ritmo ofensivo proyectado por encima de la línea establecida por las casas.',
+                secretPick: 'Boston Celtics Hándicap Asiático -4.5',
+                stake: '4/10 (4% Bank)',
+                bookmaker: 'Pinnacle / Bet365',
+                analysis: 'Boston mantiene un récord dominante en el TD Garden (37-4) con el mejor rating defensivo de la conferencia. Denver viene en back-to-back con desgaste físico en su rotación exterior. La eficiencia en triples de Celtics desde las esquinas castigará la defensa perimetral de Nuggets.',
+                keyStats: [
+                    'Boston cubre el hándicap en el 71% de juegos en casa',
+                    'Rating ofensivo de +121.4 puntos por cada 100 posesiones',
+                    'Ventaja de 2 días completos de descanso para el local'
+                ]
+            },
+            {
+                id: 'pick-3',
+                sport: 'Tenis',
+                icon: '🎾',
+                league: 'ATP Masters 1000',
+                match: 'Carlos Alcaraz vs Jannik Sinner',
+                date: 'Mañana, 10:00',
+                odds: '2.10',
+                confidence: 86,
+                price: 18.00,
+                teaser: 'Superficie de arcilla lenta que favorece el juego con topspin y peloteos largos del tenista español.',
+                secretPick: 'Gana Carlos Alcaraz (Moneyline) & Más de 22.5 Juegos',
+                stake: '3.5/10 (3.5% Bank)',
+                bookmaker: 'Betfair / Betano',
+                analysis: 'En tierra batida, el bote alto de la derecha de Alcaraz neutraliza la velocidad plana de revés de Sinner. Además, el español presenta un 84% de efectividad en puntos ganados tras primer saque en esta gira. Prevemos un partido disputado a 3 sets pero con superioridad física de Alcaraz en el tramo decisivo.',
+                keyStats: [
+                    'Alcaraz lidera el H2H en arcilla',
+                    '88% de victorias en partidos a 3 sets esta temporada',
+                    'Condiciones climáticas cálidas favorecen el efecto liftado'
+                ]
+            },
+            {
+                id: 'pick-4',
+                sport: 'Fútbol',
+                icon: '⚽',
+                league: 'Premier League',
+                match: 'Arsenal vs Liverpool',
+                date: 'Mañana, 11:30',
+                odds: '1.83',
+                confidence: 94,
+                price: 20.00,
+                teaser: 'Pick Stake Alto: Estadística contundente en tiros de esquina y presión alta en el Emirates Stadium.',
+                secretPick: 'Arsenal Más de 5.5 Tiros de Esquina (Córners)',
+                stake: '6/10 (6% Bank - STAKE MAX)',
+                bookmaker: 'Bet365',
+                analysis: 'El Arsenal es el equipo de toda la Premier League que más córners genera jugando en casa (promedio de 7.8 por encuentro) gracias al desborde constante de Bukayo Saka y Martinelli. Liverpool concede espacios por bandas al adelantar sus laterales, generando múltiples rechaces hacia línea de fondo.',
+                keyStats: [
+                    'Arsenal superó los 5.5 córners en 11 de últimos 12 juegos locales',
+                    'Promedio de 64% de posesión esperada para los Gunners',
+                    'Línea con alto valor matemático según modelo Poisson'
+                ]
+            },
+            {
+                id: 'pick-5',
+                sport: 'Baloncesto',
+                icon: '🏀',
+                league: 'Euroliga',
+                match: 'Panathinaikos vs Olympiacos',
+                date: 'Mañana, 14:15',
+                odds: '1.90',
+                confidence: 88,
+                price: 12.00,
+                teaser: 'Clásico griego de máxima tensión defensiva donde cada posesión se juega al límite de los 24 segundos.',
+                secretPick: 'Menos de 156.5 Puntos Totales (Under 156.5)',
+                stake: '4/10 (4% Bank)',
+                bookmaker: '1xBet / Betano',
+                analysis: 'Los derbis de Atenas en instancias decisivas se caracterizan por defensas físicas, ritmo pausado y posesiones largas. En 7 de los últimos 8 enfrentamientos directos entre ambos en el OAKA se quedaron por debajo de los 154 puntos.',
+                keyStats: [
+                    '7 de últimos 8 H2H terminaron en Under',
+                    'Ambas defensas top 3 en puntos permitidos en Euroliga',
+                    'Ritmo proyectado de solo 67 posesiones por equipo'
+                ]
+            },
+            {
+                id: 'pick-6',
+                sport: 'Fútbol',
+                icon: '⚽',
+                league: 'Serie A Italia',
+                match: 'Inter de Milán vs AC Milan',
+                date: 'Domingo, 13:45',
+                odds: '1.78',
+                confidence: 91,
+                price: 15.00,
+                teaser: 'Derby della Madonnina con superioridad táctica nerazzurra en transiciones y balón parado.',
+                secretPick: 'Inter de Milán Gana (1X2 Directo)',
+                stake: '5/10 (5% Bank)',
+                bookmaker: 'Betano / Ecuabet',
+                analysis: 'El bloque 3-5-2 de Simone Inzaghi domina por completo el mediocampo frente al esquema de AC Milan. Inter ha ganado los últimos 5 derbis consecutivos con un marcador global favorable de 12-2. Lautaro Martínez y Marcus Thuram llegan sin desgaste semanal.',
+                keyStats: [
+                    '5 victorias consecutivas del Inter en el Derby',
+                    'Inter mantiene portería a cero en el 62% de partidos como local',
+                    'Superioridad clara en goles esperados (xG 2.15 vs 0.95)'
+                ]
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let currentUser = null;
+        let currentSportFilter = 'Todos';
+        let currentBetFilter = 'all';
+        let selectedPickForPayment = null;
+        let selectedDetailPick = null;
+        let bankrollChartInstance = null;
+
+        // --- INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            checkSession();
+        });
+
+        // --- SISTEMA DE AUTENTICACIÓN ---
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'py-2.5 text-sm font-semibold rounded-lg bg-slate-800 text-white shadow transition-all';
+                tabReg.className = 'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'py-2.5 text-sm font-semibold rounded-lg bg-slate-800 text-white shadow transition-all';
+                tabLogin.className = 'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all';
+            }
+        }
+
+        function getUsersDB() {
+            return JSON.parse(localStorage.getItem('apexbet_users') || '{}');
+        }
+
+        function saveUsersDB(db) {
+            localStorage.setItem('apexbet_users', JSON.stringify(db));
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            const users = getUsersDB();
+            if (users[email]) {
+                showToast('Este correo ya está registrado. Inicia sesión.', 'error');
+                return;
+            }
+
+            users[email] = {
+                name,
+                email,
+                password,
+                unlockedPicks: [], // Array de objetos { pickId, ref, bank, date, receiptImg }
+                initialBankroll: 1000,
+                bets: []
+            };
+
+            saveUsersDB(users);
+            localStorage.setItem('apexbet_session', email);
+            showToast(`¡Bienvenido ${name}! Tu cuenta ha sido creada.`, 'success');
+            checkSession();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const users = getUsersDB();
+            const user = users[email];
+
+            if (!user || user.password !== password) {
+                showToast('Correo o contraseña incorrectos.', 'error');
+                return;
+            }
+
+            localStorage.setItem('apexbet_session', email);
+            showToast(`Bienvenido de nuevo, ${user.name}`, 'success');
+            checkSession();
+        }
+
+        function loginDemo() {
+            const demoEmail = 'demo@apexbet.pro';
+            const users = getUsersDB();
+
+            if (!users[demoEmail]) {
+                users[demoEmail] = {
+                    name: 'Apostador VIP Demo',
+                    email: demoEmail,
+                    password: 'demo',
+                    unlockedPicks: [
+                        {
+                            pickId: 'pick-1',
+                            ref: 'TRF-984512',
+                            bank: 'Banco Pichincha',
+                            date: '27/12/2026 11:30',
+                            receiptImg: 'https://placehold.co/600x400/0f172a/10b981?text=Comprobante+Verificado+%23984512'
+                        }
+                    ],
+                    initialBankroll: 1000,
+                    bets: [
+                        { id: 'b-1', date: '2026-12-22', sport: 'Fútbol', event: 'Barcelona vs Atlético Madrid', selection: 'Más de 2.5 Goles', odds: 1.80, stake: 100, status: 'won' },
+                        { id: 'b-2', date: '2026-12-23', sport: 'Baloncesto', event: 'Lakers vs Warriors', selection: 'Lakers -3.5', odds: 1.91, stake: 80, status: 'lost' },
+                        { id: 'b-3', date: '2026-12-24', sport: 'Tenis', event: 'Djokovic vs Medvedev', selection: 'Gana Djokovic', odds: 1.75, stake: 120, status: 'won' },
+                        { id: 'b-4', date: '2026-12-25', sport: 'Fútbol', event: 'Liverpool vs Chelsea', selection: 'Ambos Anotan (BTTS)', odds: 1.72, stake: 150, status: 'won' },
+                        { id: 'b-5', date: '2026-12-26', sport: 'Baloncesto', event: 'Bucks vs Heat', selection: 'Más de 218.5 Puntos', odds: 1.90, stake: 100, status: 'won' },
+                        { id: 'b-6', date: '2026-12-27', sport: 'Fútbol', event: 'Liga de Quito vs Bayern Múnich', selection: 'BTTS + Over 2.5', odds: 1.92, stake: 100, status: 'pending' }
+                    ]
+                };
+                saveUsersDB(users);
+            }
+
+            localStorage.setItem('apexbet_session', demoEmail);
+            showToast('Sesión Demo iniciada con datos precargados', 'success');
+            checkSession();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('apexbet_session');
+            currentUser = null;
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('flex');
+            document.getElementById('auth-view').classList.remove('hidden');
+            showToast('Sesión cerrada correctamente', 'info');
+        }
+
+        function checkSession() {
+            const sessionEmail = localStorage.getItem('apexbet_session');
+            const users = getUsersDB();
+
+            if (sessionEmail && users[sessionEmail]) {
+                currentUser = users[sessionEmail];
+                document.getElementById('auth-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+                document.getElementById('app-view').classList.add('flex');
+
+                // Actualizar UI Header
+                document.getElementById('user-display-name').textContent = currentUser.name;
+                document.getElementById('user-display-email').textContent = currentUser.email;
+                document.getElementById('initial-bankroll-input').value = currentUser.initialBankroll || 1000;
+
+                updateUnlockedBadges();
+                renderPicksCatalog();
+                renderUnlockedPicks();
+                updateBankrollDashboard();
+                lucide.createIcons();
+            }
+        }
+
+        function syncCurrentUser() {
+            if (!currentUser) return;
+            const users = getUsersDB();
+            users[currentUser.email] = currentUser;
+            saveUsersDB(users);
+            updateUnlockedBadges();
+        }
+
+        // --- NAVEGACIÓN ENTRE SECCIONES ---
+        function navigateTo(section) {
+            const sections = ['picks', 'unlocked', 'bankroll'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                // Desktop nav buttons
+                const navBtn = document.getElementById(`nav-${s}`);
+                if (navBtn) {
+                    navBtn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white';
+                }
+                // Mobile nav buttons
+                const mobBtn = document.getElementById(`mob-nav-${s}`);
+                if (mobBtn) {
+                    mobBtn.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 text-slate-400';
+                }
+            });
+
+            document.getElementById(`section-${section}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${section}`);
+            if (activeNav) {
+                activeNav.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-slate-800 text-white shadow';
+            }
+            const activeMob = document.getElementById(`mob-nav-${section}`);
+            if (activeMob) {
+                activeMob.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 bg-slate-800 text-white';
+            }
+
+            if (section === 'bankroll') {
+                updateBankrollDashboard();
+            } else if (section === 'unlocked') {
+                renderUnlockedPicks();
+            } else {
+                renderPicksCatalog();
+            }
+            lucide.createIcons();
+        }
+
+        function updateUnlockedBadges() {
+            const count = currentUser ? currentUser.unlockedPicks.length : 0;
+            document.getElementById('unlocked-badge').textContent = count;
+            document.getElementById('mob-unlocked-badge').textContent = count;
+        }
+
+        // --- RENDERIZADO CATÁLOGO DE PRONÓSTICOS ---
+        function filterPicks(sport) {
+            currentSportFilter = sport;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                if (btn.textContent.includes(sport)) {
+                    btn.className = 'filter-chip px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition-all';
+                } else {
+                    btn.className = 'filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all';
+                }
+            });
+            renderPicksCatalog();
+        }
+
+        function isPickUnlocked(pickId) {
+            if (!currentUser) return false;
+            return currentUser.unlockedPicks.some(u => u.pickId === pickId);
+        }
+
+        function renderPicksCatalog() {
+            const grid = document.getElementById('picks-grid');
+            const filtered = currentSportFilter === 'Todos'
+                ? CATALOG_PICKS
+                : CATALOG_PICKS.filter(p => p.sport === currentSportFilter);
+
+            grid.innerHTML = filtered.map(pick => {
+                const unlocked = isPickUnlocked(pick.id);
+                return `
+                <div class="glass-card rounded-2xl border ${unlocked ? 'border-emerald-500/40' : 'border-slate-800 hover:border-slate-700'} flex flex-col justify-between transition-all duration-300 overflow-hidden group">
+                    <div class="p-6 space-y-4">
+                        <!-- Top Badges -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300">
+                                <span>${pick.icon}</span>
+                                <span>${pick.league}</span>
+                            </span>
+                            <span class="text-xs font-mono text-slate-400 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                ${pick.date}
+                            </span>
+                        </div>
+
+                        <!-- Partido -->
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white group-hover:text-emerald-400 transition-colors">${pick.match}</h3>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${pick.teaser}</p>
+                        </div>
+
+                        <!-- Métricas Cuota y Confianza -->
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3">
+                                <span class="text-[11px] text-slate-400 block">Cuota Estimada</span>
+                                <span class="text-lg font-mono font-bold text-amber-400">${pick.odds}</span>
+                            </div>
+                            <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3">
+                                <span class="text-[11px] text-slate-400 block">Confianza IA</span>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <span class="text-lg font-mono font-bold text-emerald-400">${pick.confidence}%</span>
+                                    <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div class="h-full emerald-gradient" style="width: ${pick.confidence}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Zona Bloqueada vs Desbloqueada -->
+                        ${unlocked ? `
+                            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5">
+                                <div class="flex items-center justify-between text-xs text-emerald-400 font-bold mb-1">
+                                    <span class="flex items-center gap-1"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> PRONÓSTICO ACTIVO</span>
+                                    <span>Stake ${pick.stake.split(' ')[0]}</span>
+                                </div>
+                                <p class="text-sm font-bold text-white">${pick.secretPick}</p>
+                            </div>
+                        ` : `
+                            <div class="bg-slate-950/95 border border-dashed border-slate-700 rounded-xl p-3.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                                        <i data-lucide="lock" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs font-bold text-slate-300 block">Selección VIP Oculta</span>
+                                        <span class="text-[11px] text-slate-500">Sube comprobante para ver</span>
+                                    </div>
+                                </div>
+                                <span class="font-mono font-extrabold text-white text-base">$${pick.price.toFixed(2)}</span>
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- Footer Botón Acción -->
+                    <div class="px-6 py-4 bg-slate-950/60 border-t border-slate-800/80">
+                        ${unlocked ? `
+                            <button onclick="openDetailModal('${pick.id}')" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                <span>Ver Análisis Completo</span>
+                            </button>
+                        ` : `
+                            <button onclick="openPaymentModal('${pick.id}')" class="w-full py-2.5 rounded-xl gold-gradient hover:opacity-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/15 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                                <span>Pagar por Transferencia ($${pick.price.toFixed(2)})</span>
+                            </button>
+                        `}
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- FLUJO DE PAGO Y SUBIDA DE COMPROBANTE ---
+        function openPaymentModal(pickId) {
+            selectedPickForPayment = CATALOG_PICKS.find(p => p.id === pickId);
+            if (!selectedPickForPayment) return;
+
+            document.getElementById('modal-pick-title').textContent = `${selectedPickForPayment.match} (${selectedPickForPayment.league})`;
+            document.getElementById('modal-pick-price').textContent = `$${selectedPickForPayment.price.toFixed(2)} USD`;
+
+            // Reset formulario
+            document.getElementById('receipt-form').reset();
+            document.getElementById('receipt-preview').classList.add('hidden');
+            document.getElementById('receipt-preview').src = '';
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+
+            const modal = document.getElementById('payment-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedPickForPayment = null;
+        }
+
+        function previewReceiptFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const preview = document.getElementById('receipt-preview');
+            const placeholder = document.getElementById('upload-placeholder');
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Si es PDF
+                preview.src = 'https://placehold.co/600x300/0f172a/10b981?text=Documento+PDF+Adjuntado:+Listo+para+Validar';
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            }
+        }
+
+        function handleReceiptSubmit(e) {
+            e.preventDefault();
+            if (!selectedPickForPayment || !currentUser) return;
+
+            const ref = document.getElementById('receipt-ref').value.trim();
+            const bank = document.getElementById('receipt-bank').value.trim();
+            const previewSrc = document.getElementById('receipt-preview').src || 'https://placehold.co/600x400/0f172a/10b981?text=Comprobante+Verificado';
+
+            const btn = document.getElementById('submit-receipt-btn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Verificando Comprobante...</span>`;
+            lucide.createIcons();
+
+            // Simular validación bancaria instantánea (1.1 segundos)
+            setTimeout(() => {
+                const unlockedPickId = selectedPickForPayment.id;
+
+                // Guardar desbloqueo en el usuario
+                if (!isPickUnlocked(unlockedPickId)) {
+                    currentUser.unlockedPicks.push({
+                        pickId: unlockedPickId,
+                        ref: ref,
+                        bank: bank,
+                        date: new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }),
+                        receiptImg: previewSrc
+                    });
+                    syncCurrentUser();
+                }
+
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                closePaymentModal();
+                renderPicksCatalog();
+                renderUnlockedPicks();
+
+                showToast('¡Comprobante verificado! Pronóstico VIP desbloqueado.', 'success');
+                // Abrir automáticamente la vista detallada del pronóstico pagado
+                openDetailModal(unlockedPickId);
+            }, 1100);
+        }
+
+        // --- VISTA DETALLADA DE PRONÓSTICO DESBLOQUEADO ---
+        function openDetailModal(pickId) {
+            const pick = CATALOG_PICKS.find(p => p.id === pickId);
+            const unlockRecord = currentUser.unlockedPicks.find(u => u.pickId === pickId);
+            if (!pick || !unlockRecord) return;
+
+            selectedDetailPick = pick;
+
+            document.getElementById('detail-match').textContent = `${pick.icon} ${pick.match}`;
+            document.getElementById('detail-pick').textContent = pick.secretPick;
+            document.getElementById('detail-odds').textContent = pick.odds;
+            document.getElementById('detail-stake').textContent = pick.stake;
+            document.getElementById('detail-analysis').textContent = pick.analysis;
+            document.getElementById('detail-receipt-info').textContent = `Ref: #${unlockRecord.ref} • ${unlockRecord.bank} (${unlockRecord.date})`;
+
+            const statsGrid = document.getElementById('detail-stats-grid');
+            statsGrid.innerHTML = pick.keyStats.map(stat => `
+                <div class="bg-slate-950/90 border border-slate-800 p-3 rounded-xl flex items-start gap-2.5">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                    <span class="text-xs text-slate-300">${stat}</span>
+                </div>
+            `).join('');
+
+            const modal = document.getElementById('unlocked-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('unlocked-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function sendPickToBankroll() {
+            if (!selectedDetailPick) return;
+            closeDetailModal();
+            navigateTo('bankroll');
+
+            // Prellenar formulario de apuestas con el pick desbloqueado
+            document.getElementById('bet-sport').value = selectedDetailPick.sport;
+            document.getElementById('bet-event').value = selectedDetailPick.match;
+            document.getElementById('bet-selection').value = selectedDetailPick.secretPick;
+            document.getElementById('bet-odds').value = selectedDetailPick.odds;
+            document.getElementById('bet-status').value = 'pending';
+            document.getElementById('bet-stake').focus();
+
+            showToast('Datos cargados en el formulario. Ingresa tu monto apostado.', 'info');
+        }
+
+        // --- RENDERIZADO DE SECCIÓN "MIS DESBLOQUEADOS" ---
+        function renderUnlockedPicks() {
+            const container = document.getElementById('unlocked-list');
+            if (!currentUser || currentUser.unlockedPicks.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-10 text-center border border-slate-800">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-500">
+                            <i data-lucide="lock" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Aún no tienes pronósticos desbloqueados</h3>
+                        <p class="text-sm text-slate-400 max-w-md mx-auto mt-1 mb-5">
+                            Adquiere cualquiera de nuestros análisis VIP mediante transferencia bancaria y sube tu comprobante para visualizarlos aquí.
+                        </p>
+                        <button onclick="navigateTo('picks')" class="px-5 py-2.5 rounded-xl emerald-gradient text-white font-bold text-sm shadow-lg shadow-emerald-500/20">
+                            Explorar Pronósticos Disponibles
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = currentUser.unlockedPicks.map(record => {
+                const pick = CATALOG_PICKS.find(p => p.id === record.pickId);
+                if (!pick) return '';
+
+                return `
+                <div class="glass-card rounded-2xl border border-emerald-500/30 p-6 flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                Pagado • Ref #${record.ref}
+                            </span>
+                            <span class="text-xs text-slate-400">${record.date}</span>
+                        </div>
+
+                        <div>
+                            <span class="text-xs text-slate-400">${pick.icon} ${pick.league}</span>
+                            <h3 class="text-lg font-extrabold text-white">${pick.match}</h3>
+                        </div>
+
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                            <span class="text-[11px] uppercase text-emerald-400 font-bold block">Jugada VIP</span>
+                            <span class="text-base font-bold text-white mt-0.5 block">${pick.secretPick}</span>
+                            <div class="flex items-center gap-4 mt-2 pt-2 border-t border-slate-800/80 text-xs font-mono">
+                                <span class="text-amber-400 font-bold">Cuota: ${pick.odds}</span>
+                                <span class="text-slate-300">Stake: ${pick.stake}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <button onclick="openDetailModal('${pick.id}')" class="flex-1 py-2.5 rounded-xl emerald-gradient text-white font-bold text-xs flex items-center justify-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>Leer Análisis & Estadísticas</span>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- GESTOR DE BANKROLL (GANANCIAS Y PÉRDIDAS) ---
+        function updateInitialBankroll(val) {
+            const num = parseFloat(val);
+            if (isNaN(num) || num <= 0) {
+                showToast('Ingresa un monto inicial válido mayor a 0', 'error');
+                return;
+            }
+            currentUser.initialBankroll = num;
+            syncCurrentUser();
+            updateBankrollDashboard();
+            showToast('Bankroll inicial actualizado', 'success');
+        }
+
+        function handleAddBet(e) {
+            e.preventDefault();
+            const sport = document.getElementById('bet-sport').value;
+            const status = document.getElementById('bet-status').value;
+            const event = document.getElementById('bet-event').value.trim();
+            const selection = document.getElementById('bet-selection').value.trim();
+            const odds = parseFloat(document.getElementById('bet-odds').value);
+            const stake = parseFloat(document.getElementById('bet-stake').value);
+
+            const newBet = {
+                id: 'bet-' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                sport,
+                event,
+                selection,
+                odds,
+                stake,
+                status
+            };
+
+            currentUser.bets.unshift(newBet);
+            syncCurrentUser();
+            document.getElementById('bet-form').reset();
+            updateBankrollDashboard();
+            showToast('Apuesta registrada en tu historial', 'success');
+        }
+
+        function changeBetStatus(betId, newStatus) {
+            const bet = currentUser.bets.find(b => b.id === betId);
+            if (!bet) return;
+            bet.status = newStatus;
+            syncCurrentUser();
+            updateBankrollDashboard();
+            showToast('Estado de apuesta actualizado', 'info');
+        }
+
+        function deleteBet(betId) {
+            currentUser.bets = currentUser.bets.filter(b => b.id !== betId);
+            syncCurrentUser();
+            updateBankrollDashboard();
+            showToast('Apuesta eliminada del registro', 'info');
+        }
+
+        function filterBets(status) {
+            currentBetFilter = status;
+            document.querySelectorAll('.bet-filter-btn').forEach(btn => {
+                btn.className = 'bet-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+            });
+            event.target.className = 'bet-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white';
+            renderBetsTable();
+        }
+
+        function updateBankrollDashboard() {
+            if (!currentUser) return;
+            const initialBank = currentUser.initialBankroll || 1000;
+            const bets = currentUser.bets || [];
+
+            let netProfit = 0;
+            let totalStakedResolved = 0;
+            let wonCount = 0;
+            let lostCount = 0;
+            let pendingCount = 0;
+
+            bets.forEach(b => {
+                if (b.status === 'won') {
+                    const profit = (b.stake * b.odds) - b.stake;
+                    netProfit += profit;
+                    totalStakedResolved += b.stake;
+                    wonCount++;
+                } else if (b.status === 'lost') {
+                    netProfit -= b.stake;
+                    totalStakedResolved += b.stake;
+                    lostCount++;
+                } else {
+                    pendingCount++;
+                }
+            });
+
+            const currentBank = initialBank + netProfit;
+            const roi = totalStakedResolved > 0 ? (netProfit / totalStakedResolved) * 100 : 0;
+            const resolvedTotal = wonCount + lostCount;
+            const winRate = resolvedTotal > 0 ? (wonCount / resolvedTotal) * 100 : 0;
+
+            // Actualizar KPIs DOM
+            document.getElementById('kpi-current-bank').textContent = `$${currentBank.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('kpi-bank-diff').textContent = `Base inicial: $${initialBank.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+            const profitEl = document.getElementById('kpi-net-profit');
+            profitEl.textContent = `${netProfit >= 0 ? '+' : '-'}$${Math.abs(netProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            profitEl.className = `text-2xl sm:text-3xl font-mono font-bold ${netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+            const roiEl = document.getElementById('kpi-roi');
+            roiEl.textContent = `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
+            roiEl.className = `text-2xl sm:text-3xl font-mono font-bold ${roi >= 0 ? 'text-amber-400' : 'text-red-400'}`;
+            document.getElementById('kpi-total-staked').textContent = `Invertido resuelto: $${totalStakedResolved.toFixed(2)}`;
+
+            document.getElementById('kpi-winrate').textContent = `${winRate.toFixed(1)}%`;
+            document.getElementById('kpi-record').textContent = `${wonCount}G - ${lostCount}P - ${pendingCount} Pend.`;
+
+            renderBetsTable();
+            renderBankrollChart(initialBank, bets);
+        }
+
+        function renderBetsTable() {
+            const tbody = document.getElementById('bets-table-body');
+            const bets = currentUser.bets || [];
+            const filtered = currentBetFilter === 'all' ? bets : bets.filter(b => b.status === currentBetFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-500 text-sm">
+                            No hay apuestas registradas en esta categoría.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(bet => {
+                let profitText = '$0.00';
+                let profitClass = 'text-slate-400';
+                let statusBadge = '';
+
+                if (bet.status === 'won') {
+                    const gain = (bet.stake * bet.odds) - bet.stake;
+                    profitText = `+$${gain.toFixed(2)}`;
+                    profitClass = 'text-emerald-400 font-bold';
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold">Ganada</span>`;
+                } else if (bet.status === 'lost') {
+                    profitText = `-$${bet.stake.toFixed(2)}`;
+                    profitClass = 'text-red-400 font-bold';
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 text-xs font-bold">Perdida</span>`;
+                } else {
+                    const pot = (bet.stake * bet.odds) - bet.stake;
+                    profitText = `Pot: +$${pot.toFixed(2)}`;
+                    profitClass = 'text-amber-400/80 text-xs';
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold">Pendiente</span>`;
+                }
+
+                return `
+                <tr class="hover:bg-slate-900/50 transition-colors">
+                    <td class="py-3.5 px-4 text-xs font-mono text-slate-400 whitespace-nowrap">${bet.date}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-white text-xs sm:text-sm">${bet.event}</div>
+                        <div class="text-xs text-slate-400">${bet.sport} • <span class="text-emerald-400">${bet.selection}</span></div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-mono font-bold text-amber-400">${bet.odds.toFixed(2)}</td>
+                    <td class="py-3.5 px-4 text-right font-mono text-slate-200">$${bet.stake.toFixed(2)}</td>
+                    <td class="py-3.5 px-4 text-right font-mono ${profitClass} whitespace-nowrap">${profitText}</td>
+                    <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            ${bet.status === 'pending' ? `
+                                <button onclick="changeBetStatus('${bet.id}', 'won')" title="Marcar Ganada" class="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 transition-colors">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="changeBetStatus('${bet.id}', 'lost')" title="Marcar Perdida" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteBet('${bet.id}')" title="Eliminar" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-red-400 transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderBankrollChart(initialBank, bets) {
+            const ctx = document.getElementById('bankrollChart');
+            if (!ctx) return;
+
+            // Ordenar cronológicamente (del más antiguo al más reciente)
+            const chronologicalBets = [...bets].reverse().filter(b => b.status !== 'pending');
+
+            const labels = ['Inicio'];
+            const dataPoints = [initialBank];
+            let runningBank = initialBank;
+
+            chronologicalBets.forEach((b, idx) => {
+                if (b.status === 'won') {
+                    runningBank += (b.stake * b.odds) - b.stake;
+                } else if (b.status === 'lost') {
+                    runningBank -= b.stake;
+                }
+                labels.push(`#${idx + 1} ${b.sport}`);
+                dataPoints.push(Number(runningBank.toFixed(2)));
+            });
+
+            if (bankrollChartInstance) {
+                bankrollChartInstance.destroy();
+            }
+
+            const isPositive = runningBank >= initialBank;
+            const strokeColor = isPositive ? '#10B981' : '#EF4444';
+            const fillColor = isPositive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)';
+
+            bankrollChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Capital ($ USD)',
+                        data: dataPoints,
+                        borderColor: strokeColor,
+                        backgroundColor: fillColor,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#0B1120',
+                        pointBorderColor: strokeColor,
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleColor: '#94A3B8',
+                            bodyColor: '#F8FAFC',
+                            borderColor: '#1E293B',
+                            borderWidth: 1,
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: (context) => `Bankroll: $${context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(30, 41, 59, 0.5)' },
+                            ticks: { color: '#64748B', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(30, 41, 59, 0.5)' },
+                            ticks: {
+                                color: '#94A3B8',
+                                font: { family: 'JetBrains Mono', size: 11 },
+                                callback: (value) => '$' + value
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- UTILIDADES (COPIAR AL PORTAPAPELES & TOASTS) ---
+        function copyText(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copiado: ${text}`, 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'border-emerald-500/50 bg-slate-900/95 text-emerald-400',
+                error: 'border-red-500/50 bg-slate-900/95 text-red-400',
+                info: 'border-blue-500/50 bg-slate-900/95 text-blue-400'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span class="text-slate-100 text-xs sm:text-sm">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
