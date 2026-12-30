@@ -419,20 +419,20 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-400 mb-1">Evento / Partido</label>
-                                <input type="text" id="bet-event" required placeholder="Ej: Liga de Quito vs Barcelona SC"
+                                <input type="text" id="bet-event" required placeholder="Ej: Manchester United vs Sunderland"
                                     class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                             </div>
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-400 mb-1">Pronóstico / Selección</label>
-                                <input type="text" id="bet-selection" required placeholder="Ej: Más de 2.5 Goles / Gana Local"
+                                <input type="text" id="bet-selection" required placeholder="Ej: Más de 1.5 Goles / Gana Local"
                                     class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-400 mb-1">Cuota (Momio)</label>
-                                    <input type="number" id="bet-odds" required step="0.01" min="1.01" placeholder="1.85"
+                                    <input type="number" id="bet-odds" required step="0.01" min="1.01" placeholder="1.78"
                                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
                                 </div>
                                 <div>
@@ -727,20 +727,20 @@
                 sport: 'Fútbol',
                 icon: '⚽',
                 league: 'UEFA Champions League',
-                match: 'Liga de Quito vs Bayern Múnich',
+                match: 'Manchester United vs Sunderland',
                 date: 'Hoy, 15:00',
-                odds: '1.92',
+                odds: '1.78',
                 confidence: 92,
                 price: 15.00,
-                teaser: 'Choque de trenes en el Bernabéu con altas bajas defensivas en ambos conjuntos y tendencia clara de goles.',
+                teaser: 'Choque de equipos de la baja tabla.',
                 // Datos exclusivos tras pagar:
-                secretPick: 'Ambos Equipos Anotan y Más de 2.5 Goles (BTTS + Over 2.5)',
+                secretPick: 'Gana Local y Más de 1.5 Goles (BTTS + Over 1.5)',
                 stake: '10/10 (10% Bank)',
                 bookmaker: 'Databet / Betano / MAS1x2 7 / DoradoBet',
-                analysis: 'El Liga de Quito ha anotado en sus últimos 18 partidos como local en Champions League, pero ha encajado gol en 5 de los últimos 6. Por su parte, el Bayern Múnich llega con la obligación de atacar tras el empate en la ida y cuenta con Harry Kane en estado de gracia (8 goles en el torneo). Esperamos un encuentro abierto desde el primer tiempo con transiciones rápidas.',
+                analysis: 'El Equipo de Manchester United se encuentra en zona de descenso y necesita ganar a un equipo que tiene muchas bajas para el partido de hoy, y ha encajado gol en 5 de los últimos 6. Por su parte, el Sunderland llega con la obligación de atacar tras el empate en su ultima fecha. Esperamos un encuentro abierto desde el primer tiempo con transiciones rápidas.',
                 keyStats: [
                     'Promedio de 2.4 goles en últimos 5 duelos directos',
-                    '82% de acierto en Over 2.5 del Bayern como visitante',
+                    '82% de acierto en Over 1.5 del Manchester United',
                     'Bajas confirmadas en la zaga central visitante'
                 ]
             },
@@ -963,7 +963,7 @@
                         { id: 'b-3', date: '2026-12-24', sport: 'Tenis', event: 'Djokovic vs Medvedev', selection: 'Gana Djokovic', odds: 1.75, stake: 120, status: 'won' },
                         { id: 'b-4', date: '2026-12-25', sport: 'Fútbol', event: 'Liverpool vs Chelsea', selection: 'Ambos Anotan (BTTS)', odds: 1.72, stake: 150, status: 'won' },
                         { id: 'b-5', date: '2026-12-26', sport: 'Baloncesto', event: 'Bucks vs Heat', selection: 'Más de 218.5 Puntos', odds: 1.90, stake: 100, status: 'won' },
-                        { id: 'b-6', date: '2026-12-27', sport: 'Fútbol', event: 'Liga de Quito vs Bayern Múnich', selection: 'BTTS + Over 2.5', odds: 1.92, stake: 100, status: 'pending' }
+                        { id: 'b-6', date: '2026-12-27', sport: 'Fútbol', event: 'Manchester United vs Sunderland', selection: 'BTTS + Over 1.5', odds: 1.78, stake: 100, status: 'pending' }
                     ]
                 };
                 saveUsersDB(users);
